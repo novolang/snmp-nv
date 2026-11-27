@@ -73,21 +73,21 @@ fn main() [io]
 
     // 1. Ask for sysDescr.0. The session builds the whole datagram.
     var name = snmpoid.oid_empty()
-    let _n = snmpoid.oid_parse(var name, "1.3.6.1.2.1.1.1.0")
+    snmpoid.oid_parse(var name, "1.3.6.1.2.1.1.1.0")
     var ask = snmppdu.pdu_new(snmppdu.SNMP_PDU_GET, 0)
-    let _a = snmppdu.add_null(var ask, var name)
+    snmppdu.add_null(var ask, var name)
     var pool: snmpber.SnmpBuf = Vec.new()
     var out: snmpber.SnmpBuf = Vec.new()
-    let _r = snmpsession.request(var s, var ask, var pool, var out)
+    snmpsession.request(var s, var ask, var pool, var out)
     println("request: ${out.len()} bytes")   // request: 40 bytes
 
     // 2. The agent answers with a Response carrying a string.
     var reply = snmppdu.pdu_new(snmppdu.SNMP_PDU_RESPONSE, 1)
     var text: snmpber.SnmpBuf = Vec.new()
     let off = snmppdu.pool_add_str(var text, "Linux gateway")
-    let _v = snmppdu.add_span(var reply, var name, snmppdu.SNMP_V_OCTETS, off, 13)
+    snmppdu.add_span(var reply, var name, snmppdu.SNMP_V_OCTETS, off, 13)
     var datagram: snmpber.SnmpBuf = Vec.new()
-    let _e = snmppdu.msg_encode(var datagram, snmppdu.SNMP_V2C, "public", var reply, var text)
+    snmppdu.msg_encode(var datagram, snmppdu.SNMP_V2C, "public", var reply, var text)
 
     // 3. The session reads it, and the caller reads the value out of it.
     var got = snmppdu.pdu_new(0, 0)
