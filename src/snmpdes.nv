@@ -95,12 +95,14 @@ struct Block
 
 // The bit `t` of a block, counting from 1 at the most significant bit of
 // the high half.
+@tier(app)
 fn bit_of(b: Block, t: Int) -> Int
     if t <= 32
         return (b.hi >> (32 - t)) & 1
     (b.lo >> (64 - t)) & 1
 
 // Permute a block of 64 bits by a table of 64 entries.
+@tier(app)
 fn permute64(b: Block, table: [Int]) -> Block
     var hi = 0
     var lo = 0
@@ -111,6 +113,7 @@ fn permute64(b: Block, table: [Int]) -> Block
 
 // Permute the `bits` low bits of `v` by a table whose entries count from 1
 // at the most significant of them.
+@tier(app)
 fn permute(v: Int, table: [Int], bits: Int) -> Int
     var out = 0
     for t in table
@@ -118,6 +121,7 @@ fn permute(v: Int, table: [Int], bits: Int) -> Int
     out
 
 // The sixteen round keys of 48 bits for a key of 8 octets.
+@tier(app)
 fn schedule(key: Bytes) -> [Int]
     let b = Block { hi: bytes.u32_be_at(key, 0) ?? 0, lo: bytes.u32_be_at(key, 4) ?? 0 }
     var k56 = 0
@@ -135,6 +139,7 @@ fn schedule(key: Bytes) -> [Int]
 
 // The round function: expand the right half, mix in the key, substitute
 // and permute.
+@tier(app)
 fn feistel(r: Int, key: Int) -> Int
     let x = permute(r, EXPAND, 32) ^ key
     var s = 0
@@ -147,6 +152,7 @@ fn feistel(r: Int, key: Int) -> Int
 
 // One block through the sixteen rounds, with the round keys in the order
 // given.
+@tier(app)
 fn crypt_block(b: Block, keys: [Int]) -> Block
     let p = permute64(b, IP)
     var l = p.hi
@@ -158,6 +164,7 @@ fn crypt_block(b: Block, keys: [Int]) -> Block
     permute64(Block { hi: r, lo: l }, FP)
 
 // The round keys in the opposite order, for decrypting.
+@tier(app)
 fn reversed(keys: [Int]) -> [Int]
     var out: [Int] = []
     for i in 0..16
@@ -179,7 +186,8 @@ fn reversed(keys: [Int]) -> [Int]
 //     let plain = bytes.from_hex("0123456789ABCDEF") ?? bytes.zeros(0)
 //     println(bytes.to_hex(snmpdes.encrypt_block(key, plain) ?? bytes.zeros(0)))   // 85e813540f0ab405
 // ```
-pub fn encrypt_block(key: Bytes, block: Bytes) -> ?Bytes
+pub @tier(app)
+fn encrypt_block(key: Bytes, block: Bytes) -> ?Bytes
     if bytes.len(key) != 8 or bytes.len(block) != 8
         return None
     let out = crypt_block(Block { hi: bytes.u32_be_at(block, 0) ?? 0, lo: bytes.u32_be_at(block, 4) ?? 0 },
@@ -198,7 +206,8 @@ pub fn encrypt_block(key: Bytes, block: Bytes) -> ?Bytes
 //     let cipher = bytes.from_hex("85E813540F0AB405") ?? bytes.zeros(0)
 //     println(bytes.to_hex(snmpdes.decrypt_block(key, cipher) ?? bytes.zeros(0)))   // 0123456789abcdef
 // ```
-pub fn decrypt_block(key: Bytes, block: Bytes) -> ?Bytes
+pub @tier(app)
+fn decrypt_block(key: Bytes, block: Bytes) -> ?Bytes
     if bytes.len(key) != 8 or bytes.len(block) != 8
         return None
     let out = crypt_block(Block { hi: bytes.u32_be_at(block, 0) ?? 0, lo: bytes.u32_be_at(block, 4) ?? 0 },
@@ -221,7 +230,8 @@ pub fn decrypt_block(key: Bytes, block: Bytes) -> ?Bytes
 //     let c = snmpdes.cbc_encrypt(key, iv, bytes.from_str("abc")) ?? bytes.zeros(0)
 //     println("${bytes.len(c)}")   // 8
 // ```
-pub fn cbc_encrypt(key: Bytes, iv: Bytes, data: Bytes) -> ?Bytes
+pub @tier(app)
+fn cbc_encrypt(key: Bytes, iv: Bytes, data: Bytes) -> ?Bytes
     if bytes.len(key) != 8 or bytes.len(iv) != 8
         return None
     let keys = schedule(key)
@@ -250,7 +260,8 @@ pub fn cbc_encrypt(key: Bytes, iv: Bytes, data: Bytes) -> ?Bytes
 //     let p = snmpdes.cbc_decrypt(key, iv, c) ?? bytes.zeros(0)
 //     println(bytes.to_hex(p))   // 6162630000000000
 // ```
-pub fn cbc_decrypt(key: Bytes, iv: Bytes, data: Bytes) -> ?Bytes
+pub @tier(app)
+fn cbc_decrypt(key: Bytes, iv: Bytes, data: Bytes) -> ?Bytes
     if bytes.len(key) != 8 or bytes.len(iv) != 8 or bytes.len(data) % 8 != 0
         return None
     let keys = reversed(schedule(key))

@@ -10,6 +10,7 @@ with the pre-1.0 rule that a breaking change bumps the MINOR number.
 ### Changed
 
 - The README program calls `oid_parse`, `add_null`, `request`, `add_span` and `msg_encode` without a binding.  No signature of the package changed.
+- Each function of `snmpusm`, `snmpdes` and `snmptext`, the modules `host_modules` names, carries `@tier(app)`.  The modules that build for a microcontroller (`snmpber`, `snmpoid`, `snmppdu`, `snmpv3`, `snmpsession`, `snmperr`) stay at the embedded tier.  No signature of the package changed.
 
 ## 0.1.0
 

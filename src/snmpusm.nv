@@ -84,7 +84,8 @@ pub struct UsmUser
 // fn main() [io]
 //     println("${snmpusm.auth_key_len(snmpusm.USM_AUTH_SHA1)}")   // 20
 // ```
-pub fn auth_key_len(proto: Int) -> Int
+pub @tier(app)
+fn auth_key_len(proto: Int) -> Int
     match proto
         1 => 16
         2 => 20
@@ -102,7 +103,8 @@ pub fn auth_key_len(proto: Int) -> Int
 // fn main() [io]
 //     println("${snmpusm.auth_params_len(snmpusm.USM_AUTH_SHA256)}")   // 24
 // ```
-pub fn auth_params_len(proto: Int) -> Int
+pub @tier(app)
+fn auth_params_len(proto: Int) -> Int
     match proto
         1 => 12
         2 => 12
@@ -112,6 +114,7 @@ pub fn auth_params_len(proto: Int) -> Int
         _ => 0
 
 // The hash of a protocol over `data`.
+@tier(app)
 fn hash_of(proto: Int, data: Bytes) -> Bytes
     match proto
         1 => hashing.md5(data)
@@ -121,6 +124,7 @@ fn hash_of(proto: Int, data: Bytes) -> Bytes
         _ => hashing.sha512(data)
 
 // The password repeated to fill `n` octets.
+@tier(app)
 fn stream_of(password: Str, n: Int) -> Bytes
     let one = bytes.from_str(password)
     var parts: [Bytes] = []
@@ -145,12 +149,14 @@ fn stream_of(password: Str, n: Int) -> Bytes
 //     let ku = snmpusm.password_to_key(snmpusm.USM_AUTH_MD5, "maplesyrup")
 //     println(bytes.to_hex(ku))   // 9faf3283884e92834ebc9847d8edd963
 // ```
-pub fn password_to_key(proto: Int, password: Str) -> Bytes
+pub @tier(app)
+fn password_to_key(proto: Int, password: Str) -> Bytes
     if auth_key_len(proto) == 0 or str_empty(password)
         return bytes.zeros(0)
     hash_of(proto, stream_of(password, 1048576))
 
 // Whether a string has no bytes.
+@tier(app)
 fn str_empty(s: Str) -> Bool
     bytes.len(bytes.from_str(s)) == 0
 
@@ -166,7 +172,8 @@ fn str_empty(s: Str) -> Bool
 //     let id = bytes.from_hex("000000000000000000000002") ?? bytes.zeros(0)
 //     println(bytes.to_hex(snmpusm.localize_key(snmpusm.USM_AUTH_SHA1, ku, id)))   // 6695febc9288e36282235fc7151f128497b38f3f
 // ```
-pub fn localize_key(proto: Int, ku: Bytes, engine_id: Bytes) -> Bytes
+pub @tier(app)
+fn localize_key(proto: Int, ku: Bytes, engine_id: Bytes) -> Bytes
     hash_of(proto, bytes.concat([ku, engine_id, ku]))
 
 // The localised key for a password and an engine ID in one step.
@@ -180,7 +187,8 @@ pub fn localize_key(proto: Int, ku: Bytes, engine_id: Bytes) -> Bytes
 //     let k = snmpusm.localized_key(snmpusm.USM_AUTH_MD5, "maplesyrup", id)
 //     println(bytes.to_hex(k))   // 526f5eed9fcce26f8964c2930787d82b
 // ```
-pub fn localized_key(proto: Int, password: Str, engine_id: Bytes) -> Bytes
+pub @tier(app)
+fn localized_key(proto: Int, password: Str, engine_id: Bytes) -> Bytes
     let ku = password_to_key(proto, password)
     if bytes.len(ku) == 0
         return ku
@@ -201,8 +209,9 @@ pub fn localized_key(proto: Int, password: Str, engine_id: Bytes) -> Bytes
 //     let u = snmpusm.usm_user(snmpusm.USM_AUTH_SHA1, snmpusm.USM_PRIV_AES128, "maplesyrup", "newsyrup", id)
 //     println("${bytes.len(u.auth_key)} ${bytes.len(u.priv_key)}")   // 20 16
 // ```
-pub fn usm_user(auth: Int, priv: Int, auth_password: Str, priv_password: Str,
-                engine_id: Bytes) -> UsmUser
+pub @tier(app)
+fn usm_user(auth: Int, priv: Int, auth_password: Str, priv_password: Str,
+            engine_id: Bytes) -> UsmUser
     let akey = localized_key(auth, auth_password, engine_id)
     let use_priv = auth_key_len(auth) > 0 and (priv == USM_PRIV_DES or priv == USM_PRIV_AES128)
     let pkey = if use_priv
@@ -226,7 +235,8 @@ pub fn usm_user(auth: Int, priv: Int, auth_password: Str, priv_password: Str,
 //     let d = snmpusm.digest_of(snmpusm.USM_AUTH_MD5, bytes.from_str("key"), bytes.from_str("message"))
 //     println("${bytes.len(d)}")   // 12
 // ```
-pub fn digest_of(proto: Int, key: Bytes, message: Bytes) -> Bytes
+pub @tier(app)
+fn digest_of(proto: Int, key: Bytes, message: Bytes) -> Bytes
     var full = bytes.zeros(auth_key_len(proto))
     full = match proto
         1 => hashing.hmac_md5(key, message, var full)
@@ -237,6 +247,7 @@ pub fn digest_of(proto: Int, key: Bytes, message: Bytes) -> Bytes
     bytes.slice(full, 0, auth_params_len(proto))
 
 // The octets of a buffer from `lo` to `hi`.
+@tier(app)
 fn octets(var b: SnmpBuf, lo: Int, hi: Int) -> Bytes
     var xs: [Int] = []
     for i in lo..hi
@@ -244,6 +255,7 @@ fn octets(var b: SnmpBuf, lo: Int, hi: Int) -> Bytes
     bytes.from_byte_list(xs)
 
 // A buffer holding the octets of a `Bytes`.
+@tier(app)
 fn buffer_of(x: Bytes) -> SnmpBuf
     var out: SnmpBuf = Vec.new()
     for i in 0..bytes.len(x)
@@ -253,6 +265,7 @@ fn buffer_of(x: Bytes) -> SnmpBuf
 // The initialisation vector of a privacy protocol: for DES the last 8
 // octets of the privacy key exclusive-ored with the salt, for AES the boots,
 // the time and the salt.
+@tier(app)
 fn iv_of(priv: Int, key: Bytes, boots: Int, time: Int, salt: Bytes) -> Bytes
     if priv == USM_PRIV_AES128
         return bytes.concat([bytes.u32_be(boots), bytes.u32_be(time), salt])
@@ -264,6 +277,7 @@ fn iv_of(priv: Int, key: Bytes, boots: Int, time: Int, salt: Bytes) -> Bytes
 // AES-128 in cipher feedback mode with a full block of feedback.  The
 // same function encrypts and decrypts, with `decrypt` saying which octets
 // are fed back.
+@tier(app)
 fn cfb128(key: Bytes, iv: Bytes, data: Bytes, decrypt: Bool) -> ?Bytes
     if bytes.len(key) != 16
         return None
@@ -298,7 +312,8 @@ fn cfb128(key: Bytes, iv: Bytes, data: Bytes, decrypt: Bool) -> ?Bytes
 //     let c = snmpusm.encrypt(snmpusm.USM_PRIV_AES128, key, 0, 0, bytes.zeros(8), bytes.from_str("hello")) ?? bytes.zeros(0)
 //     println("${bytes.len(c)}")   // 5
 // ```
-pub fn encrypt(priv: Int, key: Bytes, boots: Int, time: Int, salt: Bytes, data: Bytes) -> ?Bytes
+pub @tier(app)
+fn encrypt(priv: Int, key: Bytes, boots: Int, time: Int, salt: Bytes, data: Bytes) -> ?Bytes
     if bytes.len(salt) != 8
         return None
     if priv == USM_PRIV_AES128
@@ -321,7 +336,8 @@ pub fn encrypt(priv: Int, key: Bytes, boots: Int, time: Int, salt: Bytes, data: 
 //     let p = snmpusm.decrypt(snmpusm.USM_PRIV_AES128, key, 7, 9, salt, c) ?? bytes.zeros(0)
 //     println(bytes.to_str(p))   // hello
 // ```
-pub fn decrypt(priv: Int, key: Bytes, boots: Int, time: Int, salt: Bytes, data: Bytes) -> ?Bytes
+pub @tier(app)
+fn decrypt(priv: Int, key: Bytes, boots: Int, time: Int, salt: Bytes, data: Bytes) -> ?Bytes
     if bytes.len(salt) != 8
         return None
     if priv == USM_PRIV_AES128
@@ -342,12 +358,14 @@ pub fn decrypt(priv: Int, key: Bytes, boots: Int, time: Int, salt: Bytes, data: 
 // fn main() [io]
 //     println(bytes.to_hex(snmpusm.salt_of(snmpusm.USM_PRIV_DES, 5, 258)))   // 0000000500000102
 // ```
-pub fn salt_of(priv: Int, boots: Int, counter: Int) -> Bytes
+pub @tier(app)
+fn salt_of(priv: Int, boots: Int, counter: Int) -> Bytes
     if priv == USM_PRIV_AES128
         return bytes.u64_be(counter)
     bytes.concat([bytes.u32_be(boots), bytes.u32_be(counter)])
 
 // The message with its authentication parameters holding zeros.
+@tier(app)
 fn zeroed(var msg: SnmpBuf, lay: SnmpV3Layout) -> Bytes
     var xs: [Int] = []
     for i in 0..msg.len()
@@ -358,6 +376,7 @@ fn zeroed(var msg: SnmpBuf, lay: SnmpV3Layout) -> Bytes
 // Encrypt the scoped PDU of a message, set the privacy flag and the privacy
 // parameters, and write the new message over `msg`.  `h`, `u` and `lay` are
 // what `v3_decode` read from it; `lay` is replaced by the new layout.
+@tier(app)
 fn encrypt_message(var msg: SnmpBuf, user: UsmUser, salt: Int, h: SnmpV3Header, u: SnmpUsm,
                    lay: SnmpV3Layout, var out_lay: SnmpV3Layout) -> Int
     let s = salt_of(user.priv, u.boots, salt)
@@ -403,7 +422,8 @@ fn encrypt_message(var msg: SnmpBuf, user: UsmUser, salt: Int, h: SnmpV3Header, 
 //     let _d = snmpv3.discovery_request(var msg, 1, 1)
 //     println("${snmpusm.protect(var msg, user, 1)}")   // 13
 // ```
-pub fn protect(var msg: SnmpBuf, user: UsmUser, salt: Int) -> Int
+pub @tier(app)
+fn protect(var msg: SnmpBuf, user: UsmUser, salt: Int) -> Int
     var h = snmpv3.header_empty()
     var u = snmpv3.usm_empty()
     var lay = snmpv3.layout_empty()
@@ -444,7 +464,8 @@ pub fn protect(var msg: SnmpBuf, user: UsmUser, salt: Int) -> Int
 //     let _d = snmpv3.discovery_request(var msg, 1, 1)
 //     println("${snmpusm.verify(var msg, user)}")   // false
 // ```
-pub fn verify(var msg: SnmpBuf, user: UsmUser) -> Bool
+pub @tier(app)
+fn verify(var msg: SnmpBuf, user: UsmUser) -> Bool
     var h = snmpv3.header_empty()
     var u = snmpv3.usm_empty()
     var lay = snmpv3.layout_empty()
@@ -478,7 +499,8 @@ pub fn verify(var msg: SnmpBuf, user: UsmUser) -> Bool
 //     let _d = snmpv3.discovery_request(var msg, 1, 1)
 //     println("${snmpusm.unprotect(var msg, user)}")   // 0
 // ```
-pub fn unprotect(var msg: SnmpBuf, user: UsmUser) -> Int
+pub @tier(app)
+fn unprotect(var msg: SnmpBuf, user: UsmUser) -> Int
     var h = snmpv3.header_empty()
     var u = snmpv3.usm_empty()
     var lay = snmpv3.layout_empty()

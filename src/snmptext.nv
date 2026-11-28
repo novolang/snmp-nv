@@ -24,13 +24,15 @@ use snmppdu
 //     let _p = snmpoid.oid_parse(var o, ".1.3.6.1.2.1.1.1.0")
 //     println(snmptext.oid_text(var o))   // 1.3.6.1.2.1.1.1.0
 // ```
-pub fn oid_text(var o: SnmpOid) -> Str
+pub @tier(app)
+fn oid_text(var o: SnmpOid) -> Str
     var parts: [Str] = []
     for i in 0..snmpoid.oid_len(var o)
         list.push(parts, str.from_int(snmpoid.oid_arc(var o, i)))
     str.join(parts, ".")
 
 // An octet as two lower-case hexadecimal digits.
+@tier(app)
 fn hex2(b: Int) -> Str
     let digits = "0123456789abcdef"
     str.slice(digits, b / 16, b / 16 + 1) + str.slice(digits, b % 16, b % 16 + 1)
@@ -38,6 +40,7 @@ fn hex2(b: Int) -> Str
 // The text of the bytes `off` to `off + len` of a buffer: as they are when
 // every one is printable ASCII (32 to 126), and as hexadecimal pairs
 // separated by spaces otherwise.
+@tier(app)
 fn octets_text(var b: SnmpBuf, off: Int, len: Int) -> Str
     var printable = true
     var text = ""
@@ -75,7 +78,8 @@ fn octets_text(var b: SnmpBuf, off: Int, len: Int) -> Str
 //     var pool: snmpber.SnmpBuf = Vec.new()
 //     println(snmptext.value_text(var pool, p.vbs[0]))   // 192.168.1.1
 // ```
-pub fn value_text(var b: SnmpBuf, vb: SnmpVarbind) -> Str
+pub @tier(app)
+fn value_text(var b: SnmpBuf, vb: SnmpVarbind) -> Str
     let k = vb.kind
     if k == snmppdu.SNMP_V_INTEGER or k == snmppdu.SNMP_V_COUNTER32 or k == snmppdu.SNMP_V_GAUGE32 or k == snmppdu.SNMP_V_TIMETICKS
         return str.from_int(vb.num)
@@ -99,6 +103,7 @@ pub fn value_text(var b: SnmpBuf, vb: SnmpVarbind) -> Str
     "NULL"
 
 // A 64-bit pattern as the unsigned number it stands for.
+@tier(app)
 fn unsigned64(v: Int) -> Str
     if v >= 0
         return str.from_int(v)
