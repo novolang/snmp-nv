@@ -23,7 +23,7 @@ novo        = ">= 0.24.0"
 # identifier's arcs, as arithmetic over integers.  asn1tag, the module of
 # asn1-nv that builds for a microcontroller, is the only one the embedded
 # modules use.
-asn1-nv   = "^0.2.0"
+asn1-nv   = "^0.2.1"
 # The hashes, HMAC and AES block the User-based Security Model needs.  Only
 # the host modules use it.
 crypto-nv = "^0.1.8"

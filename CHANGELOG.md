@@ -10,6 +10,7 @@ with the pre-1.0 rule that a breaking change bumps the MINOR number.
 ### Changed
 
 - The README program calls `oid_parse`, `add_null`, `request`, `add_span` and `msg_encode` without a binding.  No signature of the package changed.
+- The dependency range of asn1-nv is `^0.2.1`, the release that reads calendar-nv 0.3.0, so that a project at the embedded tier that holds snmp-nv builds.
 - Each function of `snmpusm`, `snmpdes` and `snmptext`, the modules `host_modules` names, carries `@tier(app)`.  The modules that build for a microcontroller (`snmpber`, `snmpoid`, `snmppdu`, `snmpv3`, `snmpsession`, `snmperr`) stay at the embedded tier.  No signature of the package changed.
 
 ## 0.1.0
