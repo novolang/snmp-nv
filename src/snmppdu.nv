@@ -567,7 +567,7 @@ fn read_value(var b: SnmpBuf, at: Int, h: SnmpHead, var vb: SnmpVarbind) -> Int 
         vb.kind = SNMP_V_IPADDRESS
         if h.len != 4
             return snmperr.SNMP_E_BAD_VALUE
-        vb.num = (b[body] as Int << 24) | (b[body + 1] as Int << 16) | (b[body + 2] as Int << 8) | b[body + 3] as Int
+        vb.num = bytes.read_u32_be(b, body)
         return snmperr.SNMP_OK
     if t == snmpber.SNMP_TAG_COUNTER32 or t == snmpber.SNMP_TAG_GAUGE32 or t == snmpber.SNMP_TAG_TIMETICKS
         let n = snmpber.read_unsigned(var b, body, h.len, 32)
@@ -856,8 +856,7 @@ fn trap1_decode(var b: SnmpBuf, info: SnmpMsgInfo, var t: SnmpTrap1) -> Int []
         return ah.code
     if ah.tag != snmpber.SNMP_TAG_IPADDRESS or ah.len != 4
         return snmperr.SNMP_E_BAD_VALUE
-    t.agent_addr = (b[pos + ah.hdr] as Int << 24) | (b[pos + ah.hdr + 1] as Int << 16)
-        | (b[pos + ah.hdr + 2] as Int << 8) | b[pos + ah.hdr + 3] as Int
+    t.agent_addr = bytes.read_u32_be(b, pos + ah.hdr)
     pos = pos + ah.hdr + ah.len
     var r: Vec[Int; 2] = Vec.new()
     var c = read_int32(var b, pos, end, var r)

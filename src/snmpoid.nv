@@ -123,7 +123,7 @@ fn oid_parse(var o: SnmpOid, text: Str) -> Bool []
     var digits = 0
     for i in 0..n
         let c = str.byte_at_or(text, i, 0)
-        if c >= 48 and c <= 57 and digits < 10
+        if ascii.is_digit(c) and digits < 10
             cur = cur * 10 + (c - 48)
             digits = digits + 1
         elif c == 46 and (digits > 0 or i == 0)

@@ -34,8 +34,7 @@ fn oid_text(var o: SnmpOid) -> Str
 // An octet as two lower-case hexadecimal digits.
 @tier(app)
 fn hex2(b: Int) -> Str
-    let digits = "0123456789abcdef"
-    str.slice(digits, b / 16, b / 16 + 1) + str.slice(digits, b % 16, b % 16 + 1)
+    str.from_byte(ascii.hex_digit(b >> 4, false)) + str.from_byte(ascii.hex_digit(b, false))
 
 // The text of the bytes `off` to `off + len` of a buffer: as they are when
 // every one is printable ASCII (32 to 126), and as hexadecimal pairs
@@ -47,7 +46,7 @@ fn octets_text(var b: SnmpBuf, off: Int, len: Int) -> Str
     var hex: [Str] = []
     for i in off..off + len
         let c = b[i] as Int
-        printable = printable and c >= 32 and c <= 126
+        printable = printable and ascii.is_print(c)
         text = text + str.from_byte(c)
         list.push(hex, hex2(c))
     if printable

@@ -5,6 +5,14 @@ All notable changes to snmp-nv are recorded here. The format is
 package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 with the pre-1.0 rule that a breaking change bumps the MINOR number.
 
+## 0.1.2 — 2026-12-02
+
+### Changed
+
+- `snmppdu` reads the four octets of an IpAddress with `bytes.read_u32_be` at its two sites (a value and the agent address of a v1 trap) in place of four shifts and ors.  The device probe is 36,928 B where it was 37,296 B, 368 B smaller.  The range test of the read is the one the four index reads made, and both sites follow a header read that has checked the four octets.
+- `snmptext.hex2` writes its digits with `ascii.hex_digit`, `snmptext.octets_text` tests printable octets with `ascii.is_print` and `snmpoid` tests a decimal digit with `ascii.is_digit`.  No signature or answer changed; the probe size is the same for these.
+- The `novo` floor is `>= 0.26.10`.
+
 ## 0.1.1
 
 ### Changed
